@@ -1,0 +1,168 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Usage Analytics Dashboard</title>
+
+    <link rel="stylesheet" href="{% static 'analytics/css/dashboard.css' %}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <div class="logo">⚡ ServiceFlow</div>
+
+        <nav>
+            <a href="#" class="active">📊 Dashboard</a>
+            <a href="#analytics">📈 Analytics</a>
+            <a href="#services">⚙️ Services</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Service Analytics</p>
+            <small>Admin Panel</small>
+        </div>
+    </div>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Service Usage Dashboard</h1>
+                <p>Monitor your application service performance</p>
+            </div>
+
+            <div class="profile">
+                <div class="avatar">VN</div>
+                <div>
+                    <strong>Admin</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="filters">
+            <div>
+                <label for="serviceFilter">Select Service</label>
+                <select id="serviceFilter">
+                    <option value="all">All Services</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="startDate">Start Date</label>
+                <input type="date" id="startDate">
+            </div>
+
+            <div>
+                <label for="endDate">End Date</label>
+                <input type="date" id="endDate">
+            </div>
+
+            <button id="filterBtn">Apply Filters</button>
+            <button id="resetBtn" class="reset-btn">Reset</button>
+        </section>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon blue">📊</div>
+                <p>Total Requests</p>
+                <h2 id="totalRequests">0</h2>
+                <small>Overall service requests</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">✅</div>
+                <p>Successful Requests</p>
+                <h2 id="successfulRequests">0</h2>
+                <small>Completed successfully</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon red">❌</div>
+                <p>Failed Requests</p>
+                <h2 id="failedRequests">0</h2>
+                <small>Requests with errors</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon purple">📈</div>
+                <p>Success Rate</p>
+                <h2 id="successRate">0%</h2>
+                <small>Overall success percentage</small>
+            </div>
+
+        </section>
+
+        <section id="analytics" class="charts-grid">
+
+            <div class="chart-card">
+                <h3>Request Activity</h3>
+                <p>Daily service request trends</p>
+                <canvas id="requestsChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>Request Status</h3>
+                <p>Successful vs failed requests</p>
+                <canvas id="statusChart"></canvas>
+            </div>
+
+        </section>
+
+        <section class="alert-section">
+            <h3>⚠️ Performance Alerts</h3>
+            <div id="alertMessage">
+                Loading performance status...
+            </div>
+        </section>
+
+        <section id="services" class="table-section">
+
+            <div class="table-header">
+                <div>
+                    <h3>Recent Service Usage</h3>
+                    <p>Latest service activity records</p>
+                </div>
+
+                <span id="recordCount">0 Records</span>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Service Name</th>
+                            <th>Date</th>
+                            <th>Total Requests</th>
+                            <th>Successful</th>
+                            <th>Failed</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="usageTable">
+                        <tr>
+                            <td colspan="6">Loading data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <footer>
+            © 2026 ServiceFlow Analytics Dashboard
+        </footer>
+
+    </main>
+
+    <script src="{% static 'analytics/js/dashboard.js' %}"></script>
+
+</body>
+</html>
