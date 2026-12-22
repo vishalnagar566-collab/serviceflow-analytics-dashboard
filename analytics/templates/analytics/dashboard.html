@@ -4,133 +4,207 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Service Usage Analytics Dashboard</title>
-
+    <title>ServiceFlow | Analytics Dashboard</title>
     <link rel="stylesheet" href="{% static 'analytics/css/dashboard.css' %}">
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+    <script defer src="{% static 'analytics/js/dashboard.js' %}"></script>
 </head>
-
 <body>
-
-    <div class="sidebar">
+    <aside class="sidebar">
         <div class="logo">⚡ ServiceFlow</div>
+        <p class="brand-caption">Service Intelligence</p>
 
         <nav>
-            <a href="#" class="active">📊 Dashboard</a>
-            <a href="#analytics">📈 Analytics</a>
-            <a href="#services">⚙️ Services</a>
+            <a href="#overview">Overview</a>
+            <a href="#analytics">Analytics</a>
+            <a href="#insights">Performance Insights</a>
+            <a href="#services">Service Records</a>
         </nav>
 
         <div class="sidebar-footer">
-            <p>Service Analytics</p>
-            <small>Admin Panel</small>
+            <strong>Service Analytics</strong>
+            <small>Operations Dashboard</small>
         </div>
-    </div>
+    </aside>
 
-    <main class="main-content">
-
+    <main class="main-content" id="overview">
         <header class="topbar">
             <div>
+                <span class="eyebrow">OPERATIONS / ANALYTICS</span>
                 <h1>Service Usage Dashboard</h1>
-                <p>Monitor your application service performance</p>
+                <p>Monitor usage, reliability and operational performance.</p>
             </div>
-
             <div class="profile">
-                <div class="avatar">VN</div>
+                <div class="avatar">SF</div>
                 <div>
-                    <strong>Admin</strong>
-                    <small>Administrator</small>
+                    <strong>ServiceFlow</strong>
+                    <small>Analytics Workspace</small>
                 </div>
             </div>
         </header>
 
-        <section class="filters">
-            <div>
-                <label for="serviceFilter">Select Service</label>
-                <select id="serviceFilter">
-                    <option value="all">All Services</option>
-                </select>
-            </div>
-
-            <div>
-                <label for="startDate">Start Date</label>
-                <input type="date" id="startDate">
-            </div>
-
-            <div>
-                <label for="endDate">End Date</label>
-                <input type="date" id="endDate">
-            </div>
-
-            <button id="filterBtn">Apply Filters</button>
-            <button id="resetBtn" class="reset-btn">Reset</button>
+        <section class="panel">
+            <form id="filterForm" class="filters">
+                <div>
+                    <label for="serviceFilter">Service</label>
+                    <select id="serviceFilter">
+                        <option value="">All Services</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="startDate">Start Date</label>
+                    <input type="date" id="startDate">
+                </div>
+                <div>
+                    <label for="endDate">End Date</label>
+                    <input type="date" id="endDate">
+                </div>
+                <div>
+                    <label for="searchFilter">Search Services</label>
+                    <input type="search" id="searchFilter"
+                           placeholder="Search by name">
+                </div>
+                <button type="submit" id="filterBtn">Apply Filters</button>
+                <button type="button" id="resetBtn" class="secondary">Reset</button>
+            </form>
+            <p id="dashboardStatus" role="status" aria-live="polite">
+                Loading dashboard...
+            </p>
         </section>
 
         <section class="stats-grid">
-
-            <div class="stat-card">
-                <div class="stat-icon blue">📊</div>
+            <article class="stat-card blue">
                 <p>Total Requests</p>
-                <h2 id="totalRequests">0</h2>
-                <small>Overall service requests</small>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon green">✅</div>
+                <h2 id="totalRequests">—</h2>
+                <small>Overall request volume</small>
+            </article>
+            <article class="stat-card green">
                 <p>Successful Requests</p>
-                <h2 id="successfulRequests">0</h2>
-                <small>Completed successfully</small>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon red">❌</div>
+                <h2 id="successfulRequests">—</h2>
+                <small>Successfully completed</small>
+            </article>
+            <article class="stat-card red">
                 <p>Failed Requests</p>
-                <h2 id="failedRequests">0</h2>
+                <h2 id="failedRequests">—</h2>
                 <small>Requests with errors</small>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon purple">📈</div>
+            </article>
+            <article class="stat-card purple">
                 <p>Success Rate</p>
-                <h2 id="successRate">0%</h2>
-                <small>Overall success percentage</small>
-            </div>
-
+                <h2 id="successRate">—</h2>
+                <small>Weighted success percentage</small>
+            </article>
+            <article class="stat-card orange">
+                <p>Failure Rate</p>
+                <h2 id="failureRate">—</h2>
+                <small>Overall failure percentage</small>
+            </article>
+            <article class="stat-card cyan">
+                <p>Services</p>
+                <h2 id="serviceCount">—</h2>
+                <small>Services in selected data</small>
+            </article>
         </section>
 
-        <section id="analytics" class="charts-grid">
-
-            <div class="chart-card">
-                <h3>Request Activity</h3>
-                <p>Daily service request trends</p>
-                <canvas id="requestsChart"></canvas>
+        <section id="analytics">
+            <div class="section-heading">
+                <h2>Performance Analytics</h2>
+                <p id="dateRange">Selected reporting period</p>
             </div>
 
-            <div class="chart-card">
-                <h3>Request Status</h3>
-                <p>Successful vs failed requests</p>
-                <canvas id="statusChart"></canvas>
-            </div>
+            <div id="chartNotice" role="status"></div>
 
+            <div class="charts-grid">
+                <article class="panel">
+                    <h3>Request Activity</h3>
+                    <p>Daily total and successful requests</p>
+                    <div class="chart-container">
+                        <canvas id="requestsChart" role="img"
+                                aria-label="Daily request activity"></canvas>
+                    </div>
+                </article>
+
+                <article class="panel">
+                    <h3>Request Distribution</h3>
+                    <p>Successful versus failed requests</p>
+                    <div class="chart-container">
+                        <canvas id="statusChart" role="img"
+                                aria-label="Request distribution"></canvas>
+                    </div>
+                </article>
+
+                <article class="panel">
+                    <h3>Service Comparison</h3>
+                    <p>Request volume by service</p>
+                    <div class="chart-container">
+                        <canvas id="servicesChart" role="img"
+                                aria-label="Service request comparison"></canvas>
+                    </div>
+                </article>
+
+                <article class="panel">
+                    <h3>Failure Rate Trend</h3>
+                    <p>Daily failure percentage and warning threshold</p>
+                    <div class="chart-container">
+                        <canvas id="failureChart" role="img"
+                                aria-label="Daily failure rate"></canvas>
+                    </div>
+                </article>
+            </div>
         </section>
 
-        <section class="alert-section">
-            <h3>⚠️ Performance Alerts</h3>
-            <div id="alertMessage">
-                Loading performance status...
+        <section id="insights" class="panel">
+            <h2>Actionable Performance Insights</h2>
+            <p id="thresholdInfo"></p>
+            <div id="insightList" class="insight-grid"></div>
+        </section>
+
+        <section class="panel">
+            <h2>Service Performance Comparison</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Total Requests</th>
+                            <th>Successful</th>
+                            <th>Failed</th>
+                            <th>Success Rate</th>
+                            <th>Failure Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparisonTable"></tbody>
+                </table>
             </div>
         </section>
 
-        <section id="services" class="table-section">
-
+        <section id="services" class="panel">
             <div class="table-header">
                 <div>
-                    <h3>Recent Service Usage</h3>
-                    <p>Latest service activity records</p>
+                    <h2>Service Usage Records</h2>
+                    <p id="recordCount">0 records</p>
                 </div>
+                <button id="exportBtn" type="button">Export CSV</button>
+            </div>
 
-                <span id="recordCount">0 Records</span>
+            <div class="table-controls">
+                <div>
+                    <label for="sortBy">Sort by</label>
+                    <select id="sortBy">
+                        <option value="date">Latest Date</option>
+                        <option value="requests">Highest Requests</option>
+                        <option value="failures">Highest Failures</option>
+                        <option value="rate">Highest Failure Rate</option>
+                        <option value="name">Service Name</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="pageSize">Rows per page</label>
+                    <select id="pageSize">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
             </div>
 
             <div class="table-wrapper">
@@ -142,27 +216,22 @@
                             <th>Total Requests</th>
                             <th>Successful</th>
                             <th>Failed</th>
+                            <th>Failure Rate</th>
                             <th>Status</th>
                         </tr>
                     </thead>
-
-                    <tbody id="usageTable">
-                        <tr>
-                            <td colspan="6">Loading data...</td>
-                        </tr>
-                    </tbody>
+                    <tbody id="usageTable"></tbody>
                 </table>
             </div>
 
+            <div class="pagination">
+                <button id="prevBtn" class="secondary">Previous</button>
+                <span id="pageInfo">Page 1 of 1</span>
+                <button id="nextBtn" class="secondary">Next</button>
+            </div>
         </section>
 
-        <footer>
-            © 2026 ServiceFlow Analytics Dashboard
-        </footer>
-
+        <footer>© 2026 ServiceFlow · Service Usage Analytics</footer>
     </main>
-
-    <script src="{% static 'analytics/js/dashboard.js' %}"></script>
-
 </body>
 </html>
