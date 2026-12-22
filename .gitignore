@@ -25,3 +25,4 @@ media/
 # OS
 .DS_Store
 Thumbs.db
+service-usage-export.json
